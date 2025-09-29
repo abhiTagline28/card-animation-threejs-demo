@@ -150,6 +150,9 @@ function CardAnimation({ play, restart, speeds, cardImages }) {
           offsetGroup.position.set(-10.1, 1, 0.2);
           offsetGroup.position.x += offsetX;
 
+          // 3. Initially hide the hand object
+          object.visible = false;
+
           console.log(
             `Successfully re-parented and moved "${objectNameToMove}".`
           );
@@ -157,6 +160,16 @@ function CardAnimation({ play, restart, speeds, cardImages }) {
       }
     });
   }, [scene]);
+
+  // This useEffect handles showing/hiding the hand object based on play state
+  useEffect(() => {
+    if (!scene) return;
+    scene.traverse((object) => {
+      if (object.name === "hand") {
+        object.visible = play;
+      }
+    });
+  }, [scene, play]);
 
   // This useEffect handles the core animation controls: play, pause, and restart.
   useEffect(() => {
