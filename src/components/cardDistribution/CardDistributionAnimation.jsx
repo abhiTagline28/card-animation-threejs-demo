@@ -1,7 +1,27 @@
 import { OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+
+/**
+ * CameraControls component to handle zoom and angle functionality
+ */
+function CameraControls({ zoomLevel, cameraAngle, onZoomChange, onCameraAngleChange }) {
+  const { camera } = useThree();
+  
+  useEffect(() => {
+    // Update camera position based on zoom level and angle
+    const newPosition = [
+      cameraAngle.x,
+      cameraAngle.y,
+      cameraAngle.z * zoomLevel
+    ];
+    camera.position.set(...newPosition);
+    camera.lookAt(0, 0, 0); // Always look at the center
+  }, [zoomLevel, cameraAngle, camera]);
+
+  return null;
+}
 
 /**
  * CardAnimation component that loads and controls a GLTF animation.
@@ -185,6 +205,8 @@ function CardAnimation({ play, restart, speeds, cardImages }) {
 export default function CardDistributionAnimation() {
   const [play, setPlay] = useState(false);
   const [restart, setRestart] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(1.0);
+  const [cameraAngle, setCameraAngle] = useState({ x: 0, y: 4, z: 0 });
 
   // State to hold the speed multipliers for specific animations
   const [speeds, setSpeeds] = useState({
@@ -226,6 +248,57 @@ export default function CardDistributionAnimation() {
     }));
   };
 
+  // Zoom control handlers
+  const handleZoomIn = () => {
+    setZoomLevel(prev => Math.min(prev + 0.2, 3.0));
+  };
+
+  const handleZoomOut = () => {
+    setZoomLevel(prev => Math.max(prev - 0.2, 0.3));
+  };
+
+  const handleZoomReset = () => {
+    setZoomLevel(1.0);
+  };
+
+  const handleZoomSliderChange = (event) => {
+    setZoomLevel(parseFloat(event.target.value));
+  };
+
+  // Camera angle control handlers
+  const handleCameraAngleChange = (axis, value) => {
+    setCameraAngle(prev => ({
+      ...prev,
+      [axis]: parseFloat(value)
+    }));
+  };
+
+  const handleCameraAngleReset = () => {
+    setCameraAngle({ x: 0, y: 4, z: 0 });
+  };
+
+  const handlePresetAngle = (preset) => {
+    switch(preset) {
+      case 'front':
+        setCameraAngle({ x: 0, y: 4, z: 0 });
+        break;
+      case 'side':
+        setCameraAngle({ x: 15, y: 4, z: 0 });
+        break;
+      case 'top':
+        setCameraAngle({ x: 0, y: 20, z: 0 });
+        break;
+      case 'back':
+        setCameraAngle({ x: 0, y: 4, z: -15 });
+        break;
+      case 'diagonal':
+        setCameraAngle({ x: 10, y: 10, z: 10 });
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <>
       <div
@@ -244,6 +317,244 @@ export default function CardDistributionAnimation() {
           <button onClick={handlePlay}>▶ Play</button>
           <button onClick={handlePause}>⏸ Pause</button>
           <button onClick={handleRestart}>🔄 Restart</button>
+        </div>
+
+        {/* --- Camera Controls --- */}
+        <div
+          style={{
+            background: "rgba(0,0,0,0.5)",
+            padding: "10px",
+            borderRadius: "8px",
+            marginBottom: "10px",
+          }}
+        >
+          <h4 style={{ margin: "0 0 10px 0", color: "white" }}>
+            Camera Controls
+          </h4>
+          
+          {/* Camera Position Display */}
+          <div style={{ color: "white", marginBottom: "10px", fontSize: "12px" }}>
+            <div><strong>Position:</strong> X: {cameraAngle.x.toFixed(1)}, Y: {cameraAngle.y.toFixed(1)}, Z: {cameraAngle.z.toFixed(1)}</div>
+            <div><strong>Zoom Level:</strong> {zoomLevel.toFixed(1)}x</div>
+          </div>
+
+          {/* Preset Angle Buttons */}
+          <div style={{ color: "white", marginBottom: "10px" }}>
+            <div style={{ fontSize: "12px", marginBottom: "5px" }}>Preset Views:</div>
+            <div style={{ display: "flex", gap: "3px", flexWrap: "wrap" }}>
+              <button
+                onClick={() => handlePresetAngle('front')}
+                style={{ 
+                  padding: "3px 6px",
+                  backgroundColor: "#4CAF50",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer",
+                  fontSize: "10px"
+                }}
+              >
+                Front
+              </button>
+              <button
+                onClick={() => handlePresetAngle('side')}
+                style={{ 
+                  padding: "3px 6px",
+                  backgroundColor: "#4CAF50",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer",
+                  fontSize: "10px"
+                }}
+              >
+                Side
+              </button>
+              <button
+                onClick={() => handlePresetAngle('top')}
+                style={{ 
+                  padding: "3px 6px",
+                  backgroundColor: "#4CAF50",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer",
+                  fontSize: "10px"
+                }}
+              >
+                Top
+              </button>
+              <button
+                onClick={() => handlePresetAngle('back')}
+                style={{ 
+                  padding: "3px 6px",
+                  backgroundColor: "#4CAF50",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer",
+                  fontSize: "10px"
+                }}
+              >
+                Back
+              </button>
+              <button
+                onClick={() => handlePresetAngle('diagonal')}
+                style={{ 
+                  padding: "3px 6px",
+                  backgroundColor: "#4CAF50",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer",
+                  fontSize: "10px"
+                }}
+              >
+                Diagonal
+              </button>
+            </div>
+          </div>
+
+          {/* Camera Position Sliders */}
+          <div style={{ color: "white", marginBottom: "10px" }}>
+            <div style={{ fontSize: "12px", marginBottom: "5px" }}>Position Controls:</div>
+            
+            {/* X Position */}
+            <div style={{ marginBottom: "5px" }}>
+              <div style={{ fontSize: "10px", marginBottom: "2px" }}>X: {cameraAngle.x.toFixed(1)}</div>
+              <input
+                type="range"
+                min="-30"
+                max="30"
+                step="0.5"
+                value={cameraAngle.x}
+                onChange={(e) => handleCameraAngleChange('x', e.target.value)}
+                style={{ width: "100%", height: "4px" }}
+              />
+            </div>
+
+            {/* Y Position */}
+            <div style={{ marginBottom: "5px" }}>
+              <div style={{ fontSize: "10px", marginBottom: "2px" }}>Y: {cameraAngle.y.toFixed(1)}</div>
+              <input
+                type="range"
+                min="0"
+                max="30"
+                step="0.5"
+                value={cameraAngle.y}
+                onChange={(e) => handleCameraAngleChange('y', e.target.value)}
+                style={{ width: "100%", height: "4px" }}
+              />
+            </div>
+
+            {/* Z Position */}
+            <div style={{ marginBottom: "5px" }}>
+              <div style={{ fontSize: "10px", marginBottom: "2px" }}>Z: {cameraAngle.z.toFixed(1)}</div>
+              <input
+                type="range"
+                min="-30"
+                max="30"
+                step="0.5"
+                value={cameraAngle.z}
+                onChange={(e) => handleCameraAngleChange('z', e.target.value)}
+                style={{ width: "100%", height: "4px" }}
+              />
+            </div>
+          </div>
+
+          {/* Zoom Controls */}
+          <div style={{ color: "white", marginBottom: "10px" }}>
+            <div style={{ fontSize: "12px", marginBottom: "5px" }}>Zoom Level:</div>
+            
+            {/* Zoom Buttons */}
+            <div style={{ display: "flex", gap: "3px", marginBottom: "5px" }}>
+              <button
+                onClick={handleZoomOut}
+                disabled={zoomLevel <= 0.3}
+                style={{ 
+                  padding: "3px 6px",
+                  backgroundColor: zoomLevel <= 0.3 ? "#666" : "#4CAF50",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: zoomLevel <= 0.3 ? "not-allowed" : "pointer",
+                  fontSize: "10px"
+                }}
+              >
+                🔍-
+              </button>
+              <button
+                onClick={handleZoomReset}
+                style={{ 
+                  padding: "3px 6px",
+                  backgroundColor: "#2196F3",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer",
+                  fontSize: "10px"
+                }}
+              >
+                🎯
+              </button>
+              <button
+                onClick={handleZoomIn}
+                disabled={zoomLevel >= 3.0}
+                style={{ 
+                  padding: "3px 6px",
+                  backgroundColor: zoomLevel >= 3.0 ? "#666" : "#4CAF50",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: zoomLevel >= 3.0 ? "not-allowed" : "pointer",
+                  fontSize: "10px"
+                }}
+              >
+                🔍+
+              </button>
+            </div>
+
+            {/* Zoom Slider */}
+            <input
+              type="range"
+              min="0.3"
+              max="3.0"
+              step="0.1"
+              value={zoomLevel}
+              onChange={handleZoomSliderChange}
+              style={{ width: "100%", height: "4px" }}
+            />
+            <div style={{ 
+              display: "flex", 
+              justifyContent: "space-between", 
+              fontSize: "8px", 
+              color: "#ccc",
+              marginTop: "2px"
+            }}>
+              <span>0.3x</span>
+              <span>3.0x</span>
+            </div>
+          </div>
+
+          {/* Reset All Button */}
+          <button
+            onClick={() => {
+              handleCameraAngleReset();
+              handleZoomReset();
+            }}
+            style={{ 
+              padding: "5px 10px",
+              backgroundColor: "#FF9800",
+              color: "white",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "11px",
+              width: "100%"
+            }}
+          >
+            🔄 Reset All
+          </button>
         </div>
 
         {/* --- Individual Speed Controls --- */}
@@ -297,6 +608,12 @@ export default function CardDistributionAnimation() {
         <axesHelper args={[5]} />
         <gridHelper args={[20, 20]} />
         <Suspense fallback={null}>
+          <CameraControls 
+            zoomLevel={zoomLevel} 
+            cameraAngle={cameraAngle}
+            onZoomChange={setZoomLevel} 
+            onCameraAngleChange={setCameraAngle}
+          />
           <CardAnimation
             play={play}
             restart={restart}
