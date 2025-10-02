@@ -1,4 +1,4 @@
-import { OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
+import { OrbitControls, useAnimations, useGLTF, Stars } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -615,11 +615,10 @@ export default function CardDistributionAnimation() {
         camera={{ position: [0, 5, 15], fov: 45 }}
         style={{ width: "100vw", height: "100vh" }}
       >
-        <color attach="background" args={["#202020"]} />
+        <color attach="background" args={["#0b0f19"]} />
         <ambientLight intensity={1} />
         <directionalLight position={[5, 5, 5]} intensity={2.5} castShadow />
-        <axesHelper args={[5]} />
-        <gridHelper args={[20, 20]} />
+        <Stars radius={80} depth={50} count={8000} factor={4} saturation={0} fade />
         <Suspense fallback={null}>
           <CameraControls 
             zoomLevel={zoomLevel} 
